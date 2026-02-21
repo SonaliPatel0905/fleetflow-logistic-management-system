@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="FleetFlow — Enterprise Fleet Management Platform for vehicle, driver, trip, maintenance, and expense workflows.">
+  <title>FleetFlow — Fleet Management Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+  <!-- Auth Screen -->
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-container">
+      <div class="auth-brand">
+        <div class="brand-icon">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+            <rect width="48" height="48" rx="12" fill="url(#brand-gradient)" />
+            <path d="M14 30L24 18L34 30" stroke="white" stroke-width="3" stroke-linecap="round"
+              stroke-linejoin="round" />
+            <path d="M18 34L24 26L30 34" stroke="white" stroke-width="2.5" stroke-linecap="round"
+              stroke-linejoin="round" opacity="0.6" />
+            <defs>
+              <linearGradient id="brand-gradient" x1="0" y1="0" x2="48" y2="48">
+                <stop stop-color="#6366f1" />
+                <stop offset="1" stop-color="#8b5cf6" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <h1>FleetFlow</h1>
+        <p>Enterprise Fleet Management</p>
+      </div>
+      <form id="login-form" class="auth-form">
+        <div class="form-group">
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" placeholder="manager@fleetflow.io" required>
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="••••••••" required>
+        </div>
+        <div class="form-row" style="justify-content:space-between;align-items:center;margin-bottom:0.75rem">
+          <label style="display:flex;align-items:center;gap:0.4rem;font-size:0.8rem;cursor:pointer;margin:0"><input
+              type="checkbox" id="remember-me" style="accent-color:var(--accent)"> Remember me</label>
+          <a href="#" id="forgot-password" style="font-size:0.8rem;color:var(--text-accent)">Forgot Password?</a>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="login-btn">Sign In</button>
+        <p class="auth-toggle">No account? <a href="#" id="show-register">Create one</a></p>
+        <div id="auth-error" class="error-msg hidden"></div>
+        <div class="rbac-info">
+          <p style="font-size:0.7rem;color:var(--text-muted);text-align:center;margin-top:0.75rem">Role-Based Access
+            Control (RBAC) — Access is restricted by your assigned role</p>
+        </div>
+      </form>
+      <form id="register-form" class="auth-form hidden">
+        <div class="form-group">
+          <label for="reg-name">Full Name</label>
+          <input type="text" id="reg-name" placeholder="John Doe" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email</label>
+          <input type="email" id="reg-email" placeholder="you@company.com" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Password</label>
+          <input type="password" id="reg-password" placeholder="Min 6 characters" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-role">Role</label>
+          <select id="reg-role">
+            <option value="fleet_manager">Fleet Manager</option>
+            <option value="dispatcher" selected>Dispatcher</option>
+            <option value="safety_officer">Safety Officer</option>
+            <option value="financial_analyst">Financial Analyst</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="reg-btn">Create Account</button>
+        <p class="auth-toggle">Have an account? <a href="#" id="show-login">Sign in</a></p>
+        <div id="reg-error" class="error-msg hidden"></div>
+      </form>
+      <!-- Forgot Password Form -->
+      <form id="forgot-form" class="auth-form hidden">
+        <div class="form-group">
+          <label for="forgot-email">Email Address</label>
+          <input type="email" id="forgot-email" placeholder="your@email.com" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="forgot-btn">Send Reset Link</button>
+        <p class="auth-toggle"><a href="#" id="back-to-login">← Back to Sign In</a></p>
+        <div id="forgot-msg" class="error-msg hidden"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="app" class="app-layout hidden">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <svg width="32" height="32" viewBox="0 0 48 48" fill="none">
+          <rect width="48" height="48" rx="12" fill="url(#sb-gradient)" />
+          <path d="M14 30L24 18L34 30" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M18 34L24 26L30 34" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+            opacity="0.6" />
+          <defs>
+            <linearGradient id="sb-gradient" x1="0" y1="0" x2="48" y2="48">
+              <stop stop-color="#6366f1" />
+              <stop offset="1" stop-color="#8b5cf6" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <span>FleetFlow</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-page="dashboard" id="nav-dashboard">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+          </svg>
+          <span>Dashboard</span>
+        </a>
+        <a href="#" class="nav-item" data-page="vehicles" id="nav-vehicles">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 17h14M5 17a2 2 0 01-2-2V9a2 2 0 012-2h2l2-3h6l2 3h2a2 2 0 012 2v6a2 2 0 01-2 2M5 17v2m14-2v2" />
+            <circle cx="7.5" cy="17" r="1.5" />
+            <circle cx="16.5" cy="17" r="1.5" />
+          </svg>
+          <span>Vehicles</span>
+        </a>
+        <a href="#" class="nav-item" data-page="drivers" id="nav-drivers">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          <span>Drivers</span>
+        </a>
+        <a href="#" class="nav-item" data-page="trips" id="nav-trips">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
+            <circle cx="12" cy="9" r="2.5" />
+          </svg>
+          <span>Trips</span>
+        </a>
+        <a href="#" class="nav-item" data-page="maintenance" id="nav-maintenance">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path
+              d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" />
+          </svg>
+          <span>Maintenance</span>
+        </a>
+        <a href="#" class="nav-item" data-page="expenses" id="nav-expenses">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
+          </svg>
+          <span>Expenses</span>
+        </a>
+        <a href="#" class="nav-item" data-page="analytics" id="nav-analytics">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 20V10M12 20V4M6 20v-6" />
+          </svg>
+          <span>Analytics</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar" id="user-avatar">A</div>
+          <div class="user-details">
+            <span id="user-name">Admin</span>
+            <span id="user-role" class="user-role-badge">admin</span>
+          </div>
+        </div>
+        <button class="btn-icon" id="logout-btn" title="Logout">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" />
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <button class="btn-icon mobile-menu" id="mobile-menu-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 12h18M3 6h18M3 18h18" />
+            </svg>
+          </button>
+          <h2 id="page-title">Dashboard</h2>
+        </div>
+        <div class="top-bar-right">
+          <span class="status-indicator" id="connection-status" title="System Online">
+            <span class="pulse"></span>
+            Online
+          </span>
+        </div>
+      </header>
+      <div id="page-content" class="page-content">
+        <!-- Dynamic content loaded here -->
+      </div>
+    </main>
+
+    <!-- Modal Overlay -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+      <div class="modal" id="modal">
+        <div class="modal-header">
+          <h3 id="modal-title">Modal</h3>
+          <button class="btn-icon modal-close" id="modal-close">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+        <div class="modal-footer" id="modal-footer"></div>
+      </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/pages/dashboard.js"></script>
+  <script src="/js/pages/vehicles.js"></script>
+  <script src="/js/pages/drivers.js"></script>
+  <script src="/js/pages/trips.js"></script>
+  <script src="/js/pages/maintenance.js"></script>
+  <script src="/js/pages/expenses.js"></script>
+  <script src="/js/pages/analytics.js"></script>
+</body>
+
+</html>

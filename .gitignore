@@ -1,0 +1,6 @@
+node_modules/
+.env
+*.log
+db_view.js
+db_output.txt
+debug_check.js
